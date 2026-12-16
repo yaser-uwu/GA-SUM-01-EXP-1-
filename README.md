@@ -11,6 +11,14 @@ Material de exposición sobre aplicaciones de SOAP y REST a los PFC del equipo. 
 
 ## Demo de Khriz
 
+La [demo web interactiva de SGRA](demos/khriz/web/README.md) permite practicar REST, pérdida de respuesta, idempotencia en memoria y coordinación del último cupo con dos procesos reales. Incluye inspector HTTP, comandos equivalentes para PowerShell y eventos del servidor. Desde la raíz:
+
+```powershell
+node demos/khriz/web/demo-web.mjs
+```
+
+Abrir `http://127.0.0.1:8084`. `Ctrl+C` detiene los tres procesos. La guía contiene el recorrido completo y un guion de tres minutos. El modelo usa A como autoridad fija y B como delegador; no implementa réplicas ni consenso. Los PDF anteriores documentan el prototipo original, conservado a continuación.
+
 Requiere Node.js 18 o posterior. Desde la raíz del repositorio:
 
 ```powershell

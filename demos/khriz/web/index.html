@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio local de SGRA: peticiones REST, reintentos y coordinación de un último cupo.">
+  <title>SGRA · Laboratorio de servicios</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Inicio del laboratorio SGRA"><span class="brand-mark">S</span><span>SGRA <span class="brand-sub">/ laboratorio</span></span></a>
+    <div class="top-actions"><span id="connection" class="connection">Conectando…</span><button id="reset-all" class="button quiet">Restablecer todo</button></div>
+  </header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">REFUERZO ACADÉMICO · DEMO LOCAL</p><h1>De una solicitud al último cupo.</h1><p class="lede">Ejecuta cada paso y observa qué viaja por HTTP, qué se guarda y quién decide.</p></div><span class="demo-label">Datos ficticios · En memoria</span></div>
+    <div class="tabs" role="tablist" aria-label="Etapas de la demostración">
+      <button id="tab-rest" role="tab" aria-selected="true" aria-controls="panel-rest" tabindex="0">REST y reintentos</button>
+      <button id="tab-nodes" role="tab" aria-selected="false" aria-controls="panel-nodes" tabindex="-1">Nodos y último cupo</button>
+    </div>
+    <div id="notice" class="notice" role="status">Preparando los procesos de la demo…</div>
+    <div class="workspace">
+      <div class="playground">
+        <section id="panel-rest" role="tabpanel" aria-labelledby="tab-rest">
+          <article class="card">
+            <div class="card-heading"><div><p class="eyebrow">CREAR UN REGISTRO</p><h2>Solicitud de refuerzo</h2></div><span class="pill">POST</span></div>
+            <p class="help">La disponibilidad expresa una preferencia. La solicitud queda pendiente; todavía no reserva un cupo.</p>
+            <form id="request-form">
+              <div class="form-row"><label>Asignatura<select id="subject"><option value="1">Redes de computadoras</option><option value="2">Programación</option><option value="3">Bases de datos</option></select></label><label>Disponibilidad preferida<input id="schedule" value="Martes 15:00" maxlength="120"></label></div>
+              <label>Motivo<textarea id="reason" rows="2" maxlength="800">Necesito reforzar redes y direccionamiento IP.</textarea></label>
+              <div class="actions"><button class="button primary" type="submit">Registrar solicitud</button><button id="invalid" class="button secondary" type="button">Enviar sin motivo</button></div>
+            </form>
+          </article>
+          <article class="card retry-card">
+            <div class="card-heading"><div><p class="eyebrow">CUANDO NO LLEGA LA RESPUESTA</p><h2>Reintentar la misma operación</h2></div><button id="reset-rest" class="text-button">Limpiar REST</button></div>
+            <p class="help">Activa o desactiva la clave, provoca la pérdida y reintenta. Compara cuántos registros quedan.</p>
+            <label class="switch-line"><input id="idempotent" type="checkbox"><span>Usar clave de idempotencia<span class="switch-help">Una clave por operación; se conserva durante sus reintentos.</span></span></label>
+            <div class="key-line"><span id="operation-key">Sin clave</span><button id="new-operation" class="text-button">Nueva operación</button></div>
+            <div class="actions"><button id="drop" class="button secondary">Guardar y perder respuesta</button><button id="retry" class="button secondary" disabled>Reintentar operación</button></div>
+            <p id="retry-hint" class="small-note">Primero ejecuta una operación. El reintento conservará su contenido original.</p>
+          </article>
+          <article class="card records-card">
+            <div class="card-heading"><h2>Solicitudes guardadas</h2><span id="request-count" class="count">0</span></div>
+            <div class="table-scroll"><table><thead><tr><th>ID</th><th>Asignatura</th><th>Estado</th></tr></thead><tbody id="request-rows"><tr><td colspan="3" class="empty">Todavía no hay solicitudes.</td></tr></tbody></table></div>
+            <p class="small-note">Vista de observación del servidor. El cliente que pierde la respuesta desconoce si se guardó.</p>
+          </article>
+        </section>
+        <section id="panel-nodes" role="tabpanel" aria-labelledby="tab-nodes" hidden>
+          <article class="card">
+            <div class="card-heading"><div><p class="eyebrow">UNA PLAZA · DOS ENTRADAS</p><h2>Coordinación del último cupo</h2></div><button id="reset-nodes" class="text-button">Liberar y reiniciar</button></div>
+            <p class="help">A es la autoridad fija. B necesita comunicarse con A para confirmar. Son dos procesos reales, con una sola decisión del cupo.</p>
+            <div class="nodes-diagram">
+              <div class="node"><div class="node-title"><span class="node-letter">A</span><strong>Autoridad</strong></div><p id="node-a-process" class="process">Iniciando…</p><p class="node-detail">Comprueba y adjudica el cupo.</p></div>
+              <div class="link"><span id="link-symbol" class="link-symbol">↔</span><span id="link-label">HTTP activo</span></div>
+              <div class="node"><div class="node-title"><span class="node-letter">B</span><strong>Delegación</strong></div><p id="node-b-process" class="process">Iniciando…</p><p class="node-detail">Solicita la confirmación a A.</p></div>
+            </div>
+            <div class="slot"><div><span class="eyebrow">ESTADO EN LA AUTORIDAD A</span><strong id="slot-status">Consultando cupo…</strong></div><span id="slot-number" class="slot-number">—</span></div>
+            <div class="actions node-actions"><button id="confirm-a" class="button secondary">Ana por nodo A</button><button id="confirm-b" class="button secondary">Luis por nodo B</button><button id="race" class="button primary">Competir por el cupo</button></div>
+            <div id="race-results" class="race-results" aria-live="polite"></div>
+          </article>
+          <article class="card">
+            <div class="card-heading"><div><p class="eyebrow">CAMBIAR LAS CONDICIONES</p><h2>Partición y latencia</h2></div></div>
+            <div class="network-controls"><label class="switch-line"><input id="partition" type="checkbox"><span>Interrumpir enlace B–A<span class="switch-help">B suspende la confirmación; A sigue atendiendo.</span></span></label><label>Demora artificial al coordinar<select id="latency"><option value="0">Sin demora añadida</option><option value="800">800 ms</option><option value="1600">1600 ms</option></select></label></div>
+            <p id="network-explanation" class="explanation">Con el enlace activo, B consulta a A antes de responder. Ambas entradas respetan un único cupo.</p>
+            <p class="small-note">Modelo didáctico de autoridad fija, sin réplicas ni elección de líder. La demora añadida ilustra el costo de coordinar; no mide el rendimiento del SGRA real.</p>
+          </article>
+          <article class="card teaching-card"><h2>Qué explicar</h2><p><strong>CAP:</strong> durante la partición, B deja de confirmar para proteger la decisión única. Responder con un error no equivale a completar la operación.</p><p><strong>PACELC:</strong> con el enlace activo, esperar la coordinación añade tiempo. Observa la duración al confirmar por B.</p><p><strong>Idempotencia:</strong> reconoce el reintento de una operación. Coordinar el cupo resuelve la competencia entre operaciones diferentes.</p></article>
+        </section>
+      </div>
+      <aside class="inspector" aria-label="Inspector de peticiones">
+        <div class="inspector-title"><span class="terminal-icon">&gt;_</span><h2>Inspector HTTP</h2><span class="live-label">EN VIVO</span></div>
+        <div class="inspector-section"><div class="inspector-heading"><h3>Última petición</h3><span id="request-time">—</span></div><pre id="http-request">Pulsa una acción para ver su petición HTTP.</pre></div>
+        <div class="inspector-section"><div class="inspector-heading"><h3>Comando equivalente · PowerShell</h3><button id="copy-command" class="copy-button" disabled>Copiar</button></div><pre id="curl-command">El comando curl.exe aparecerá aquí.</pre><p class="inspector-note">La web ejecuta fetch. Este comando reproduce la petición desde una terminal.</p></div>
+        <div class="inspector-section"><div class="inspector-heading"><h3>Respuesta</h3><span id="response-badge" class="response-badge">Sin ejecutar</span></div><pre id="http-response" aria-live="polite">Todavía no se ha enviado una petición.</pre></div>
+        <div class="inspector-section events-section"><div class="inspector-heading"><h3>Eventos reales del servidor</h3><span id="event-count">0 eventos</span></div><div id="events" class="events" role="log" aria-live="off"></div><p class="inspector-note">Incluye la API, los procesos A y B y la pasarela. Se conservan los últimos 200 eventos.</p></div>
+      </aside>
+    </div>
+    <footer><span>SGRA · EXP-1 · Khriz Coronel</span><span>Sin conexión al SGRA institucional. Los datos se pierden al reiniciar.</span></footer>
+  </main>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 **Khriz Alexander Coronel Gómez — EXP-1.** Prototipo autónomo basado en RF01 del Sistema de Gestión de Refuerzo Académico. Usa Node.js 18 o posterior y sus módulos incluidos, sin npm ni base de datos.
 
+Para practicar desde el navegador, véase la [ampliación web con inspector y dos nodos](web/README.md): `node demos/khriz/web/demo-web.mjs` desde la raíz y abrir `http://127.0.0.1:8084`. Allí se implementan idempotencia en memoria y delegación HTTP de B a una autoridad fija A. Este README describe el prototipo original, que sigue disponible sin esos mecanismos.
+
 ## Ejecutar y probar
 
 Desde esta carpeta:

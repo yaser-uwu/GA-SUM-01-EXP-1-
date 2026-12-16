@@ -31,7 +31,7 @@ async function leerJson(request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-function validar(datos) {
+export function validar(datos) {
   if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
     return { body: 'Se requiere un objeto JSON.' };
   }
